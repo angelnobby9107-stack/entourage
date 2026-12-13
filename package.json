@@ -1,0 +1,10 @@
+{
+  "name": "oasis-imperium",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Oasis Imperium - multiplayer Arabian Nights finance game (host + team screens)",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "ws": "^8.18.0" }
+}
