@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: oasis-imperium
+    runtime: node
+    # "free" sleeps after ~15 min idle and forgets running games.
+    # Switch to "starter" for the day of the event.
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: HOST_KEY          # secret password only the host knows
+        sync: false
+      - key: ANTHROPIC_API_KEY # optional: enables the AI Vizier and AI pitch judge
+        sync: false
+      - key: CLAUDE_MODEL
+        value: claude-haiku-5-5
