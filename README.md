@@ -15,8 +15,9 @@ Host screen and team screens connect to the same room over WebSockets.
    - Build command: `npm install`  |  Start command: `npm start`
 3. Add environment variables:
    - `HOST_KEY` (required): the host password. Only people who know it can run a game.
-   - `ANTHROPIC_API_KEY` (optional): turns on the AI Vizier recap and the AI pitch judge in Round 8.
-   - `CLAUDE_MODEL` (optional): defaults to `claude-haiku-5-5`.
+   - AI is **optional**. Pick ONE of (or none, see "Free pitch judging" below):
+     `GEMINI_API_KEY` (free, Google AI Studio) | `GROQ_API_KEY` (free, Groq) | `ANTHROPIC_API_KEY` (paid).
+   - Optional model overrides: `GEMINI_MODEL`, `GROQ_MODEL`, `CLAUDE_MODEL`.
 4. Deploy. Open `https://<your-app>.onrender.com`.
 
 **Plan:** the free plan sleeps after ~15 minutes of no traffic and forgets running games.
@@ -37,6 +38,25 @@ npm install
 HOST_KEY=secret npm start      # Windows PowerShell: $env:HOST_KEY="secret"; npm start
 ```
 Open http://localhost:3000
+
+## Free pitch judging (Round 8) and the AI Vizier
+1. **No setup (default):** with no AI key, pitches are scored automatically by a built-in rubric
+   (customer, revenue model, numbers, risk, length: 2 points each, out of 10). The comment shows
+   which items were found. The host can still adjust any score with the +/- buttons.
+2. **Free AI:** add `GEMINI_API_KEY` (aistudio.google.com > Get API key) or `GROQ_API_KEY`
+   (console.groq.com > API Keys) in Render > Environment. Free tiers have rate limits and
+   terms that can change, so check them and test before the event. If a call fails, the game falls
+   back to the rubric automatically.
+3. **Paid AI:** `ANTHROPIC_API_KEY`.
+
+## Security model
+- The host panel only opens for someone who entered the correct `HOST_KEY` (checked by the server,
+  not just hidden in the page). Typing `#host` in the address bar does nothing for players.
+- Players only receive their own score and results. Standings, other teams' answers and the AI recap go to the host only.
+
+## Music
+Music starts automatically on the host screen after the host logs in (browsers require a click first,
+so the Create/Resume button counts). Players get a round music button (bottom-right), off by default.
 
 ## Good to know
 - Teams can only write their own answers; only the host can change the game state.
