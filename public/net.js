@@ -2,7 +2,7 @@
 // plus the "join / host a game" screen. The game code itself is unchanged.
 (function () {
   const SS = sessionStorage;
-  let ws, joined = false, role = '', room = '', key = '', open = false, tries = 0, create = false, lastGood = null, ansAll = {}, aiN = 0;
+  let ws, me = null, joined = false, role = '', room = '', key = '', open = false, tries = 0, create = false, lastGood = null, ansAll = {}, aiN = 0;
   const subs = { state: [], ans: [] }, queue = new Map(), aiW = {};
   let resolveReady; const ready = new Promise(r => (resolveReady = r));
   const snap = v => ({ id: 'state', exists: !!v, data: () => v });
@@ -24,6 +24,9 @@
         if (role === 'host' && location.hash !== '#host') location.hash = 'host';
         if (role === 'team' && location.hash === '#host') location.hash = '';
         queue.forEach((v, p) => tx({ t: 'set', path: p, value: v })); queue.clear();
+        if (me) tx({ t: 'iam', team: me });
+        if (typeof route === 'function') route();
+        if (role === 'host') startMusic();
       } else if (m.t === 'state') {
         if (m.value) lastGood = m.value;
         else if (role === 'host' && lastGood) { const v = { ...lastGood }; delete v._now; tx({ t: 'set', path: 'game/state', value: v }); return; }
@@ -53,9 +56,15 @@
   });
   const sample = async p => ({ text: await ask(p) });
   sample.json = async p => { const t = await ask(p); const a = t.search(/[\[{]/), b = Math.max(t.lastIndexOf(']'), t.lastIndexOf('}')); return JSON.parse(t.slice(a, b + 1)); };
+  window.OI = { get role() { return role; }, iam: t => { me = t; tx({ t: 'iam', team: me }); } };
   window.claude = { use: async n => (n === 'db' ? (await ready, db) : n === 'sample' ? (role === 'host' ? sample : null) : null) };
 
-  function join(r, rm, k, c) { role = r; room = rm; key = k; create = c; $('#ge').textContent = ''; if (!ws || ws.readyState > 1) connect(); else if (open) tx({ t: 'hello', role, room, key, create }); }
+  function startMusic() {
+    const go = () => { try { if (typeof mOn !== 'undefined' && !mOn && typeof mu === 'function') mu(); } catch (e) {} };
+    go(); // works right after the Create/Join click; otherwise start on the next tap
+    document.addEventListener('pointerdown', function f() { go(); document.removeEventListener('pointerdown', f); }, { once: true });
+  }
+  function join(r, rm, k, c) { try { if (typeof A === 'function') A(); } catch (e) {} role = r; room = rm; key = k; create = c; $('#ge').textContent = ''; if (!ws || ws.readyState > 1) connect(); else if (open) tx({ t: 'hello', role, room, key, create }); }
   function showBadge() {
     let b = $('#rb'); if (!b) { b = document.createElement('div'); b.id = 'rb'; document.body.appendChild(b); }
     const link = location.origin + '/?room=' + room;
